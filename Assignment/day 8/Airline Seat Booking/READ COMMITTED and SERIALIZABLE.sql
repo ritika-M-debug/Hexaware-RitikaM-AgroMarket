@@ -1,0 +1,69 @@
+-- READ COMMITTED
+
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+BEGIN TRAN;
+
+UPDATE Seats
+SET Status = 'Booked'
+WHERE SeatID = 1
+AND Status = 'Available';
+
+WAITFOR DELAY '00:00:10';
+
+COMMIT;
+
+
+
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+BEGIN TRAN;
+
+UPDATE Seats
+SET Status = 'Booked'
+WHERE SeatID = 1
+AND Status = 'Available';
+
+IF @@ROWCOUNT = 0
+    PRINT 'Seat already booked';
+ELSE
+    PRINT 'Booking successful';
+
+COMMIT;
+
+
+--  SERIALIZABLE
+
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+BEGIN TRAN;
+
+SELECT *
+FROM Seats
+WHERE SeatID = 1
+AND Status = 'Available';
+
+WAITFOR DELAY '00:00:10';
+
+UPDATE Seats
+SET Status = 'Booked'
+WHERE SeatID = 1;
+
+COMMIT;
+
+
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+BEGIN TRAN;
+
+SELECT *
+FROM Seats
+WHERE SeatID = 1
+AND Status = 'Available';
+
+UPDATE Seats
+SET Status = 'Booked'
+WHERE SeatID = 1
+AND Status = 'Available';
+
+COMMIT;
